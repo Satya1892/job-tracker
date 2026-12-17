@@ -125,6 +125,7 @@ legend{font-weight:600;padding:0 6px}
 <div id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <form class="modal" id="form">
     <h2 id="mTitle">Log a call</h2>
+    <p id="restored" class="small" style="display:none;background:var(--accbg);padding:8px 12px;border-radius:8px;margin:-4px 0 12px">Your unsaved entries were brought back. <a href="#" id="discardDraft">Start fresh instead</a></p>
     <div class="grid">
       <label class="f">Organisation<input id="org" required autocomplete="off"></label>
       <label class="f">Role / position<input id="role" autocomplete="off"></label>
@@ -226,7 +227,13 @@ function render(){
 const F=['source','org','role','hr','hrContact','callDate','status','ivDate','ivTime','ivLevel','ivMode','ivWhere','follow'];
 function readForm(){const o={};F.forEach(k=>o[k]=$(k).value.trim());o.fixed=$('fixed').checked;o.comment=$('comment').value.trim();return o}
 function syncIv(){$('ivBox').style.opacity=$('fixed').checked?1:.45}
+const DKEY=id=>'jt.draft.'+(id||'new');
+let draftKey=null;
+function saveDraft(){if(editing&&draftKey)ls.set(draftKey,JSON.stringify(readForm()))}
 function openEditor(j,draft){
+  draftKey=DKEY(j?.id);
+  let restored=false;
+  if(!draft){const d=ls.get(draftKey);if(d){try{draft=JSON.parse(d);restored=true}catch(e){}}}
   editing=j?JSON.parse(JSON.stringify(j)):{id:null,person:'kirti',source:'Phone call',status:'Call received',callDate:today(),history:[]};
   const src=draft||editing;
   F.forEach(k=>$(k).value=src[k]??'');
@@ -236,13 +243,17 @@ function openEditor(j,draft){
   $('mTitle').textContent=j?j.org:'Log a call';
   $('delBtn').style.visibility=j?'visible':'hidden';
   $('hist').innerHTML=(editing.history||[]).slice().reverse().map(h=>`<li><span class="small">${esc(h.at)}</span><br>${esc(h.text)}</li>`).join('')||'<li class="small">Nothing yet.</li>';
+  $('restored').style.display=restored?'block':'none';
   $('ov').classList.add('on');setTimeout(()=>$('org').focus(),30);
 }
-function closeEditor(){$('ov').classList.remove('on');editing=null}
+function closeEditor(keep){if(keep)saveDraft();else if(draftKey)ls.del(draftKey);$('ov').classList.remove('on');editing=null;draftKey=null}
+$('form').addEventListener('input',saveDraft);$('form').addEventListener('change',saveDraft);
 $('fixed').addEventListener('change',()=>{syncIv();if($('fixed').checked&&['Call received','Awaiting response'].includes($('status').value))$('status').value='Interview scheduled'});
-$('cancel').addEventListener('click',closeEditor);
-$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeEditor()});
+$('cancel').addEventListener('click',()=>{
+  const b=$('cancel'),f=readForm(),blank=!f.org&&!f.role&&!f.hr&&!f.hrContact&&!f.comment&&!f.ivWhere;
+  if(editing&&!editing.id&&!blank&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Discard? Tap again';setTimeout(()=>{b.dataset.sure='';b.textContent='Cancel'},3000);return}
+  b.dataset.sure='';b.textContent='Cancel';closeEditor(false)});
+$('discardDraft').addEventListener('click',e=>{e.preventDefault();const id=editing?.id;ls.del(draftKey);const j=id?jobs.find(x=>x.id===id):null;openEditor(j||null,null)});
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();const f=readForm();if(!f.org){$('org').focus();return}
   const j=editing,was=jobs.find(x=>x.id===j.id);
@@ -257,7 +268,7 @@ $('form').addEventListener('submit',async e=>{
   changes.forEach(c=>j.history.push({at:nowStamp(),text:c}));
   if(f.comment){j.history.push({at:nowStamp(),text:f.comment});j.lastComment=f.comment}
   if(!j.id){j.id=uid();j.createdAt=Date.now()}
-  try{await save(j);closeEditor();toast('Saved')}catch(err){toast('Not saved — see the message at the top')}
+  try{await save(j);closeEditor(false);toast('Saved')}catch(err){toast('Not saved — see the message at the top')}
 });
 $('delBtn').addEventListener('click',async()=>{
   const b=$('delBtn');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
