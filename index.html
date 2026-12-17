@@ -27,12 +27,19 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px
 <body>
 
 <style>
-header{background:var(--acc);color:light-dark(#fff,#0d0e18);padding:22px 0 18px}
+header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#0d1850 0%,#2438b8 42%,#c9677a 74%,#f59a5c 88%,#ffcf7d 100%);padding:22px 0 0}
+header .wrap{position:relative;z-index:1}
+header .scene{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:72%;display:block}
+.quote{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:30px 20px 170px}
+.quote .lbl{font-size:13px;font-weight:600;opacity:.85;margin:0 0 6px}
+.quote q{display:block;max-width:760px;font-family:Spectral,Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(26px,4vw,42px);line-height:1.15;text-shadow:0 2px 14px rgba(8,12,50,.35)}
+.quote button{margin-top:14px;min-height:36px;padding:0 14px;font-size:14px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:99px}
+@media(max-width:600px){.quote{padding-bottom:140px}}
 header .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(32px,5vw,46px)}
-header .pri{background:light-dark(#fff,#0d0e18);color:var(--acc);border-color:transparent}
+header .pri{background:#fff;color:#1d2bd8;border-color:transparent}
 header .acts{display:flex;gap:8px;flex-wrap:wrap}
-header .ghost{background:transparent;color:inherit;border-color:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.35));display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border-width:1px;border-style:solid;font-weight:500;cursor:pointer}
+header .ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.5);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border-width:1px;border-style:solid;font-weight:500;cursor:pointer}
 header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
 #impFile{position:absolute;width:1px;height:1px;opacity:0}
 #imp{display:none;margin:16px 0 0;border:2px solid var(--acc);border-radius:12px;padding:14px 16px}
@@ -47,6 +54,22 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
       <label class="ghost">Import from Excel<input id="impFile" type="file" accept=".xlsx,.xls,.csv"></label>
     </div>
   </div>
+  <div class="quote">
+    <p class="lbl">Today's thought</p>
+    <q id="quoteText">You only need one yes.</q>
+    <button type="button" id="quoteNext">Another one</button>
+  </div>
+  <svg class="scene" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="sunGlow"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".7"/><stop offset=".45" stop-color="#ffb27a" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a7a" stop-opacity="0"/></radialGradient></defs><circle cx="820" cy="178" r="172" fill="url(#sunGlow)"/>
+    <circle cx="820" cy="178" r="72" fill="#ffe6a8"/>
+    <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"><path d="M300 92q9-9 18 0q9-9 18 0"/><path d="M350 70q7-7 14 0q7-7 14 0"/><path d="M1150 60q8-8 16 0q8-8 16 0"/></g>
+    <path d="M0 196C200 150 360 172 520 188C700 206 860 146 1040 160C1200 176 1320 150 1440 168V300H0Z" fill="#5a4fae" opacity=".7"/>
+    <path d="M0 250C240 212 420 230 600 205C720 188 800 120 880 110C980 100 1160 172 1440 212V300H0Z" fill="#232c7a"/>
+    <path d="M540 300C640 276 700 258 760 224C810 194 845 150 876 114" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <line x1="880" y1="111" x2="880" y2="68" stroke="#fff" stroke-width="3"/>
+    <path d="M880 68L914 79L880 90Z" fill="#ffb35c"/>
+    <path d="M0 282C300 252 520 292 800 272C1060 254 1240 288 1440 268V300H0Z" style="fill:var(--bg)"/>
+  </svg>
 </header>
 <div class="wrap"><div id="imp" role="status"><div id="impMsg"></div><div class="b"><button class="pri" id="impGo">Import</button><button id="impCancel">Cancel</button></div></div></div>
 
@@ -452,6 +475,14 @@ $('refreshBtn').addEventListener('click',e=>{e.preventDefault();refresh().then((
 setInterval(()=>{if(document.visibilityState==='visible'&&!editing&&!plan&&PIN&&Date.now()-lastLoad>30000)refresh()},10000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!editing&&PIN&&Date.now()-lastLoad>15000)refresh()});
 refresh();
+}
+</script>
+<script>
+{
+const Q=['You only need one yes.','Every call you log is a door that opened a little.','A no today is just a redirect to a better yes.','Small steps every day climb the tallest hill.','Prepare like it’s the final round. Relax like it’s a conversation.','Your next team is looking for you too.','Confidence is built one interview at a time.','Follow up today. Future you will thank you.','The right company will be lucky to have you.','Progress, not perfection.','Show up, speak up, follow up.','Keep going. The view from the top is worth it.'];
+const d=new Date(),day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);let i=day%Q.length;
+const t=document.getElementById('quoteText');t.textContent=Q[i];
+document.getElementById('quoteNext').addEventListener('click',()=>{i=(i+1)%Q.length;t.textContent=Q[i]});
 }
 </script>
 </body>
