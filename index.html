@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kirti's job hunt</title>
+<meta name="description" content="Job hunt tracker: companies, HR contacts, interviews and follow-ups, saved to a Google Sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6270,#9ea2b8);--line:light-dark(#e2e4ea,#252838);--panel:light-dark(#f4f5f8,#151726);--acc:light-dark(#1d2bd8,#8d97ff);--accbg:light-dark(#e8eaff,#1d2250);--warn:light-dark(#b4231a,#ff8a80);--ok:light-dark(#127a3a,#6fd99a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:light-dark(#fff,#0d0e18);padding:22px 0 18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,46px)}
+header .pri{background:light-dark(#fff,#0d0e18);color:var(--acc);border-color:transparent}
+header .acts{display:flex;gap:8px;flex-wrap:wrap}
+header .ghost{background:transparent;color:inherit;border-color:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.35));display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border-width:1px;border-style:solid;font-weight:500;cursor:pointer}
+header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
+#impFile{position:absolute;width:1px;height:1px;opacity:0}
+#imp{display:none;margin:16px 0 0;border:2px solid var(--acc);border-radius:12px;padding:14px 16px}
+#imp .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Kirti's job hunt</h1>
+    <div class="acts">
+      <button class="pri" id="addBtn">+ Log a call</button>
+      <button class="ghost" id="expBtn">Export to Excel</button>
+      <label class="ghost">Import from Excel<input id="impFile" type="file" accept=".xlsx,.xls,.csv"></label>
+    </div>
+  </div>
+</header>
+<div class="wrap"><div id="imp" role="status"><div id="impMsg"></div><div class="b"><button class="pri" id="impGo">Import</button><button id="impCancel">Cancel</button></div></div></div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.stats div{background:var(--bg);padding:14px 20px}
+.stats b{display:block;font-family:Spectral,serif;font-size:34px;line-height:1.1}
+.stats .hot b{color:var(--acc)}.stats .due b{color:var(--warn)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#note{display:none;margin:14px auto 0;padding:10px 14px;border-radius:8px;background:var(--panel)}
+</style>
+<section class="stats">
+  <div><b id="sTotal">–</b><span class="small">Companies in touch</span></div>
+  <div class="hot"><b id="sUp">–</b><span class="small">Interviews coming up</span></div>
+  <div class="due"><b id="sDue">–</b><span class="small">Follow-ups due</span></div>
+  <div><b id="sOffer">–</b><span class="small">Offers</span></div>
+</section>
+<div class="wrap"><p id="note" role="status"></p></div>
+
+<style>
+.up{padding-block:22px 8px}
+.up h2{font-size:26px;margin-bottom:12px}
+.uprow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.ucard{flex:0 0 260px;scroll-snap-align:start;background:var(--accbg);border-radius:12px;padding:14px 16px;cursor:pointer;border:0;text-align:left;min-height:auto;display:block}
+.ucard .when{font-family:Spectral,serif;font-size:22px;color:var(--acc);line-height:1.15}
+.ucard .org{font-weight:600;margin-top:6px}
+.empty{color:var(--mute);padding:8px 0}
+</style>
+<section class="wrap up">
+  <h2>Coming up</h2>
+  <div class="uprow" id="upList"><p class="empty">Loading…</p></div>
+</section>
+
+<style>
+.list{padding-block:18px 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar h2{font-size:26px;flex:1 1 auto}
+.bar input{flex:1 1 220px;width:auto}.bar select{width:auto;flex:0 1 220px}
+.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,2fr) minmax(0,1.1fr);gap:14px;padding:14px 4px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
+.row:hover{background:var(--panel)}
+.row .org{font-weight:600;font-size:17px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel);font-weight:500}
+.pill.s-int{background:var(--accbg);color:var(--acc)}.pill.s-off{color:var(--ok)}.pill.s-rej{color:var(--mute)}
+.due{color:var(--warn);font-weight:500}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="wrap list">
+  <div class="bar">
+    <h2>All companies</h2>
+    <input id="q" type="search" placeholder="Search company, HR, role, comment" aria-label="Search">
+    <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
+  </div>
+  <div id="rows"><p class="empty">Loading…</p></div>
+</section>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(10,12,30,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:10}
+#ov.on{display:flex}
+.modal{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:22px}
+.modal h2{font-size:28px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid .full{grid-column:1/-1}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label.f>*{margin-top:4px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+legend{font-weight:600;padding:0 6px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.chk input{width:22px;min-height:22px}
+.hist{margin:6px 0 0;padding:0;list-style:none;max-height:220px;overflow:auto}
+.hist li{border-left:3px solid var(--accbg);padding:4px 10px;margin:6px 0}
+.mact{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.del{color:var(--warn)}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:20;max-width:90vw}
+</style>
+<div id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form class="modal" id="form">
+    <h2 id="mTitle">Log a call</h2>
+    <div class="grid">
+      <label class="f">Organisation<input id="org" required autocomplete="off"></label>
+      <label class="f">Role / position<input id="role" autocomplete="off"></label>
+      <label class="f">HR name<input id="hr" autocomplete="off"></label>
+      <label class="f">HR phone or email<input id="hrContact" autocomplete="off"></label>
+      <label class="f">How it came<select id="source"><option>Phone call</option><option>Email</option><option>Job portal</option><option>Referral</option><option>LinkedIn</option><option>Other</option></select></label>
+      <label class="f">Date of call<input id="callDate" type="date"></label>
+      <label class="f">Status<select id="status"></select></label>
+      <label class="f">Next follow-up on<input id="follow" type="date"></label>
+      <fieldset class="full">
+        <legend>Interview</legend>
+        <label class="chk"><input type="checkbox" id="fixed"> Interview fixed</label>
+        <div class="grid" id="ivBox">
+          <label class="f">Date<input id="ivDate" type="date"></label>
+          <label class="f">Time<input id="ivTime" type="time"></label>
+          <label class="f">Level / round<select id="ivLevel"></select></label>
+          <label class="f">Mode<select id="ivMode"><option>Video call</option><option>Phone</option><option>In person</option></select></label>
+          <label class="f full">Meeting link, venue or other details<input id="ivWhere" autocomplete="off"></label>
+        </div>
+      </fieldset>
+      <label class="f full">Add a comment or follow-up note<textarea id="comment" rows="2" placeholder="e.g. HR said they'll confirm the slot by Monday"></textarea></label>
+      <div class="full"><span class="small">History</span><ul class="hist" id="hist"></ul></div>
+    </div>
+    <div class="mact">
+      <button type="button" class="del" id="delBtn">Delete</button>
+      <div style="display:flex;gap:8px"><button type="button" id="cancel">Cancel</button><button type="submit" class="pri">Save</button></div>
+    </div>
+  </form>
+</div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle" style="position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px;z-index:30">
+  <form class="modal" id="gateForm" style="max-width:440px;border:1px solid var(--line)">
+    <h2 id="gTitle">Kirti's job hunt</h2>
+    <p class="small" id="gateMsg" style="font-size:15px">Enter the PIN to open the tracker.</p>
+    <label class="f" id="urlRow" style="margin-bottom:12px">Google Script link (ends with /exec)<input id="gUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label class="f" style="margin-bottom:16px">PIN<input id="gPin" type="password" autocomplete="current-password"></label>
+    <button class="pri" type="submit" id="gGo" style="width:100%">Open</button>
+  </form>
+</div>
+<footer class="wrap small" style="padding:0 20px 30px">Data is saved in your Google Sheet. <a href="#" id="lockBtn">Lock this device</a> · <a href="#" id="refreshBtn">Refresh now</a> <span id="fresh"></span></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const STATUSES=['Call received','Awaiting response','Interview scheduled','Interviewed – awaiting result','Offer','Rejected','Not interested','On hold'];
+const CLOSED=['Offer','Rejected','Not interested'];
+const LEVELS=['HR screening','Technical round 1','Technical round 2','Technical round 3','Managerial','Final / Director','Assignment / Test','Other'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowStamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const fmtTime=t=>{if(!t)return'';const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let jobs=[],loaded=false,editing=null;
+const CFG=window.JT_CONFIG||{};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let API_URL=(CFG.SCRIPT_URL||'').trim()||ls.get('jt.url')||'',PIN=ls.get('jt.pin')||'';
+async function api(body){
+  let r;
+  try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:PIN}),redirect:'follow'})}
+  catch(e){const x=new Error('Can’t reach the Google Sheet — check your internet connection, or that the Script link is right.');x.code='network';throw x}
+  let j;try{j=await r.json()}catch(e){const x=new Error('The Script link didn’t answer correctly. Check it ends with /exec and the web app is deployed with access “Anyone”.');x.code='bad_url';throw x}
+  if(!j.ok){const x=new Error(j.error==='wrong_pin'?'Wrong PIN.':j.error==='pin_not_set'?'Set a PIN in the Apps Script first (change CHANGE-ME), then deploy again.':('Server error: '+(j.detail||j.error)));x.code=j.error;throw x}
+  return j;
+}
+
+$('status').innerHTML=STATUSES.map(s=>`<option>${esc(s)}</option>`).join('');
+$('fStatus').innerHTML+=STATUSES.map(s=>`<option>${esc(s)}</option>`).join('')+'<option value="__open">Still open</option>';
+$('ivLevel').innerHTML=LEVELS.map(s=>`<option>${esc(s)}</option>`).join('');
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function note(t){const e=$('note');e.textContent=t||'';e.style.display=t?'block':'none'}
+function pillClass(s){return s==='Interview scheduled'?'s-int':s==='Offer'?'s-off':(s==='Rejected'||s==='Not interested')?'s-rej':''}
+
+function render(){
+  if(!loaded)return;
+  const t=today(),list=jobs;
+  const upcoming=list.filter(j=>j.fixed&&j.ivDate&&j.ivDate>=t&&!CLOSED.includes(j.status)).sort((a,b)=>(a.ivDate+(a.ivTime||'')).localeCompare(b.ivDate+(b.ivTime||'')));
+  const due=list.filter(j=>j.follow&&j.follow<=t&&!CLOSED.includes(j.status));
+  $('sTotal').textContent=list.length;$('sUp').textContent=upcoming.length;$('sDue').textContent=due.length;$('sOffer').textContent=list.filter(j=>j.status==='Offer').length;
+  $('upList').innerHTML=upcoming.length?upcoming.map(j=>`<button class="ucard" data-id="${esc(j.id)}"><div class="when">${esc(j.ivDate===t?'Today':fmtDate(j.ivDate))}${j.ivTime?' · '+esc(fmtTime(j.ivTime)):''}</div><div class="org">${esc(j.org)}</div><div class="small">${esc(j.ivLevel||'')} · ${esc(j.ivMode||'')}</div>${j.ivWhere?`<div class="small" style="overflow-wrap:anywhere">${esc(j.ivWhere)}</div>`:''}</button>`).join(''):'<p class="empty">No interviews scheduled yet. When one is fixed, tick “Interview fixed” on that company.</p>';
+  const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value;
+  let rows=list.filter(j=>!fs||(fs==='__open'?!CLOSED.includes(j.status):j.status===fs));
+  if(q)rows=rows.filter(j=>[j.org,j.role,j.hr,j.hrContact,j.lastComment,j.ivLevel].join(' ').toLowerCase().includes(q));
+  rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $('rows').innerHTML=rows.length?rows.map(j=>{
+    const iv=j.fixed&&j.ivDate?`${fmtDate(j.ivDate)}${j.ivTime?', '+fmtTime(j.ivTime):''} — ${j.ivLevel||''}`:'';
+    const fd=j.follow&&!CLOSED.includes(j.status)?`<div class="small ${j.follow<=t?'due':''}">Follow up ${esc(j.follow<=t?(j.follow===t?'today':'overdue · '+fmtDate(j.follow)):fmtDate(j.follow))}</div>`:'';
+    return `<div class="row" data-id="${esc(j.id)}" tabindex="0" role="button">
+      <div><div class="org">${esc(j.org)}</div><div class="small">${esc(j.role||'Role not noted')}${j.source?' · '+esc(j.source):''}</div></div>
+      <div><div>${esc(j.hr||'—')}</div><div class="small" style="overflow-wrap:anywhere">${esc(j.hrContact||'')}</div></div>
+      <div><div class="small">${esc(j.lastComment||'No comment yet')}</div>${iv?`<div class="small" style="color:var(--acc)">Interview: ${esc(iv)}</div>`:''}</div>
+      <div><span class="pill ${pillClass(j.status)}">${esc(j.status)}</span>${fd}</div></div>`}).join(''):`<p class="empty">${list.length?'Nothing matches.':'No companies logged yet. Use “Log a call” after each HR call.'}</p>`;
+}
+
+/* ---------- editor ---------- */
+const F=['source','org','role','hr','hrContact','callDate','status','ivDate','ivTime','ivLevel','ivMode','ivWhere','follow'];
+function readForm(){const o={};F.forEach(k=>o[k]=$(k).value.trim());o.fixed=$('fixed').checked;o.comment=$('comment').value.trim();return o}
+function syncIv(){$('ivBox').style.opacity=$('fixed').checked?1:.45}
+function openEditor(j,draft){
+  editing=j?JSON.parse(JSON.stringify(j)):{id:null,person:'kirti',source:'Phone call',status:'Call received',callDate:today(),history:[]};
+  const src=draft||editing;
+  F.forEach(k=>$(k).value=src[k]??'');
+  if(!$('ivLevel').value)$('ivLevel').value=LEVELS[0];if(!$('ivMode').value)$('ivMode').value='Video call';
+  if(!$('status').value)$('status').value=STATUSES[0];if(!$('source').value)$('source').value='Phone call';
+  $('fixed').checked=!!src.fixed;$('comment').value=draft?.comment||'';syncIv();
+  $('mTitle').textContent=j?j.org:'Log a call';
+  $('delBtn').style.visibility=j?'visible':'hidden';
+  $('hist').innerHTML=(editing.history||[]).slice().reverse().map(h=>`<li><span class="small">${esc(h.at)}</span><br>${esc(h.text)}</li>`).join('')||'<li class="small">Nothing yet.</li>';
+  $('ov').classList.add('on');setTimeout(()=>$('org').focus(),30);
+}
+function closeEditor(){$('ov').classList.remove('on');editing=null}
+$('fixed').addEventListener('change',()=>{syncIv();if($('fixed').checked&&['Call received','Awaiting response'].includes($('status').value))$('status').value='Interview scheduled'});
+$('cancel').addEventListener('click',closeEditor);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEditor()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeEditor()});
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();const f=readForm();if(!f.org){$('org').focus();return}
+  const j=editing,was=jobs.find(x=>x.id===j.id);
+  const changes=[];
+  if(!was)changes.push(`Logged (${f.source})`);
+  else{
+    if(was.status!==f.status)changes.push(`Status → ${f.status}`);
+    if(f.fixed&&(was.ivDate!==f.ivDate||was.ivTime!==f.ivTime||was.ivLevel!==f.ivLevel||!was.fixed))changes.push(`Interview set: ${fmtDate(f.ivDate)} ${fmtTime(f.ivTime)} · ${f.ivLevel}`);
+  }
+  Object.assign(j,f);delete j.comment;j.person='kirti';
+  j.history=j.history||[];
+  changes.forEach(c=>j.history.push({at:nowStamp(),text:c}));
+  if(f.comment){j.history.push({at:nowStamp(),text:f.comment});j.lastComment=f.comment}
+  if(!j.id){j.id=uid();j.createdAt=Date.now()}
+  try{await save(j);closeEditor();toast('Saved')}catch(err){toast('Not saved — see the message at the top')}
+});
+$('delBtn').addEventListener('click',async()=>{
+  const b=$('delBtn');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
+  b.dataset.sure='';b.textContent='Delete';const id=editing.id;closeEditor();
+  jobs=jobs.filter(x=>x.id!==id);render();
+  try{await api({action:'delete',id})}catch(e){toast('Could not delete: '+e.message);refresh()}
+});
+
+async function save(j){
+  j.updatedAt=Date.now();
+  const i=jobs.findIndex(x=>x.id===j.id),prev=i<0?null:jobs[i];if(i<0)jobs.push(j);else jobs[i]=j;render();
+  try{await api({action:'save',job:j})}
+  catch(e){
+    if(prev)jobs[jobs.indexOf(j)]=prev;else jobs=jobs.filter(x=>x.id!==j.id);render();
+    readOnly('Not saved: '+e.message);
+    if(e.code==='wrong_pin')showGate('Your PIN was changed. Enter the new one.');
+    throw e;
+  }
+  note('');
+}
+function readOnly(t){note(t);$('note').style.background='light-dark(#fde8e6,#3a1512)';$('note').style.color='var(--warn)';$('note').style.fontWeight='600'}
+
+$('addBtn').addEventListener('click',()=>openEditor(null));
+$('q').addEventListener('input',render);$('fStatus').addEventListener('change',render);
+function openFrom(e){const el=e.target.closest('[data-id]');if(!el)return;const j=jobs.find(x=>x.id===el.dataset.id);if(j)openEditor(j)}
+$('rows').addEventListener('click',openFrom);$('upList').addEventListener('click',openFrom);
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter')openFrom(e)});
+
+/* ---------- Excel export / import ---------- */
+const COLS=[['org','Organisation'],['role','Role'],['hr','HR name'],['hrContact','HR phone / email'],['source','How it came'],['callDate','Date of call'],['status','Status'],['fixed','Interview fixed'],['ivDate','Interview date'],['ivTime','Interview time'],['ivLevel','Interview level'],['ivMode','Interview mode'],['ivWhere','Interview link / venue'],['follow','Next follow-up'],['lastComment','Last comment'],['history','History'],['id','Record ID (keep for re-import)']];
+const DATEF=['callDate','ivDate','follow'];
+let XL=null;
+function loadXL(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  return XL||(XL=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XL=null;no(new Error('Could not load the Excel library — check your connection'))};document.head.appendChild(s)}));
+}
+const ymdToDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function toYMD(v){
+  if(v==null||v==='')return'';
+  if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+3600000);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+  const s=String(v).trim();let m;
+  if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+  if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/)){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+pad(m[2])+'-'+pad(m[1])}
+  if(m=s.match(/^(\d{1,2})[\s-]([a-z]{3})[a-z]*[\s-,]+(\d{4})$/i)){const mo=MON[m[2].toLowerCase()];if(mo)return m[3]+'-'+pad(mo)+'-'+pad(m[1])}
+  return'';
+}
+function toHM(v){
+  if(v==null||v==='')return'';
+  if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+30000);return pad(d.getHours())+':'+pad(d.getMinutes())}
+  if(typeof v==='number'){const mins=Math.round((v%1)*1440);return pad(Math.floor(mins/60)%24)+':'+pad(mins%60)}
+  const m=String(v).trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?$/i);if(!m)return'';
+  let h=+m[1];const mi=m[2]||'00',ap=(m[3]||'').toLowerCase();
+  if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;
+  return h<24?pad(h)+':'+mi:'';
+}
+const pick=(v,list,dflt)=>{const s=String(v||'').trim().toLowerCase();if(!s)return dflt;return list.find(x=>x.toLowerCase()===s)||list.find(x=>x.toLowerCase().startsWith(s)||s.startsWith(x.toLowerCase()))||dflt};
+
+$('expBtn').addEventListener('click',async()=>{
+  const b=$('expBtn');b.disabled=true;
+  try{
+    const X=await loadXL();
+    const sorted=jobs.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    const rows=sorted.map(j=>{const r={};COLS.forEach(([k,h])=>{
+      let v=j[k];
+      if(k==='fixed')v=j.fixed?'Yes':'No';
+      else if(k==='history')v=(j.history||[]).map(x=>`${x.at} — ${x.text}`).join('\n');
+      else if(DATEF.includes(k))v=ymdToDate(v)||'';
+      else if(k==='ivTime')v=j.ivTime?fmtTime(j.ivTime):'';
+      else if(k==='ivLevel'||k==='ivMode')v=j.fixed?(v||''):'';
+      r[h]=v??''});return r});
+    const ws=X.utils.json_to_sheet(rows,{header:COLS.map(c=>c[1]),cellDates:true,dateNF:'dd-mmm-yyyy'});
+    ws['!cols']=COLS.map(([k])=>({wch:k==='history'?60:k==='lastComment'?40:k==='id'?16:DATEF.includes(k)?13:20}));
+    ws['!autofilter']={ref:'A1:'+X.utils.encode_col(COLS.length-1)+'1'};
+    const hist=[];sorted.forEach(j=>(j.history||[]).forEach(x=>hist.push({'Organisation':j.org,'When':x.at,'Note':x.text,'Record ID':j.id})));
+    const ws2=X.utils.json_to_sheet(hist,{header:['Organisation','When','Note','Record ID']});
+    ws2['!cols']=[{wch:24},{wch:18},{wch:70},{wch:16}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Companies');X.utils.book_append_sheet(wb,ws2,'History');
+    const buf=X.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+    const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=url;a.download=`Kirti job hunt ${today()}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    toast(`Exported ${sorted.length} compan${sorted.length===1?'y':'ies'}`);
+  }catch(e){if(e?.code!=='declined')toast('Export failed: '+(e?.message||e?.code||e))}
+  finally{b.disabled=false}
+});
+
+let plan=null;
+$('impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const X=await loadXL();
+    const wb=X.read(await f.arrayBuffer(),{cellDates:true});
+    const ws=wb.Sheets['Companies']||wb.Sheets[wb.SheetNames[0]];
+    const raw=X.utils.sheet_to_json(ws,{defval:'',raw:true});
+    const norm=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
+    const alias={organisation:'org',organization:'org',company:'org',companyname:'org',org:'org',role:'role',position:'role',designation:'role',hrname:'hr',hr:'hr',hrphoneemail:'hrContact',hrcontact:'hrContact',phone:'hrContact',email:'hrContact',howitcame:'source',source:'source',dateofcall:'callDate',calldate:'callDate',date:'callDate',status:'status',interviewfixed:'fixed',interviewdate:'ivDate',interviewtime:'ivTime',time:'ivTime',interviewlevel:'ivLevel',level:'ivLevel',round:'ivLevel',interviewmode:'ivMode',mode:'ivMode',interviewlinkvenue:'ivWhere',venue:'ivWhere',link:'ivWhere',nextfollowup:'follow',followup:'follow',lastcomment:'lastComment',comment:'lastComment',comments:'lastComment',remarks:'lastComment',history:'history',recordidkeepforreimport:'id',recordid:'id',id:'id'};
+    const histSheet=wb.Sheets['History']?X.utils.sheet_to_json(wb.Sheets['History'],{defval:'',raw:false}):null;
+    const histById={};if(histSheet)histSheet.forEach(r=>{const id=String(r['Record ID']||'').trim();if(id&&r['Note'])(histById[id]=histById[id]||[]).push({at:String(r['When']||'').trim(),text:String(r['Note']).trim()})});
+    const add=[],upd=[];let skipped=0;
+    for(const r of raw){
+      const o={};for(const [h,v] of Object.entries(r)){const k=alias[norm(h)];if(k&&!(k in o))o[k]=v}
+      const org=String(o.org||'').trim();if(!org){skipped++;continue}
+      const rec={org,role:String(o.role||'').trim(),hr:String(o.hr||'').trim(),hrContact:String(o.hrContact||'').trim(),
+        source:pick(o.source,['Phone call','Email','Job portal','Referral','LinkedIn','Other'],'Phone call'),
+        callDate:toYMD(o.callDate),status:pick(o.status,STATUSES,'Awaiting response'),
+        ivDate:toYMD(o.ivDate),ivTime:toHM(o.ivTime),ivLevel:pick(o.ivLevel,LEVELS,LEVELS[0]),ivMode:pick(o.ivMode,['Video call','Phone','In person'],'Video call'),
+        ivWhere:String(o.ivWhere||'').trim(),follow:toYMD(o.follow),lastComment:String(o.lastComment||'').trim()};
+      const fx=String(o.fixed||'').trim().toLowerCase();
+      rec.fixed=fx?/^(y|yes|true|1|fixed|done)/.test(fx):!!rec.ivDate;
+      const id=String(o.id||'').trim();
+      let hist=null;
+      if(id&&histById[id])hist=histById[id];
+      else if(o.history){hist=String(o.history).split(/\n+/).map(l=>{const m=l.match(/^(.+?)\s+—\s+(.*)$/);return m?{at:m[1].trim(),text:m[2].trim()}:{at:nowStamp(),text:l.trim()}}).filter(x=>x.text)}
+      const ex=(id&&jobs.find(j=>j.id===id))||jobs.find(j=>j.org.trim().toLowerCase()===org.toLowerCase());
+      if(ex)upd.push({ex,rec,hist});else add.push({rec,hist,id});
+    }
+    plan={add,upd};
+    $('impMsg').textContent=`“${f.name}”: ${add.length} new compan${add.length===1?'y':'ies'} to add, ${upd.length} existing to update with the sheet’s values${skipped?`, ${skipped} row${skipped>1?'s':''} without an organisation skipped`:''}. Companies on the page that aren’t in the sheet stay as they are.`;
+    $('impGo').disabled=!(add.length||upd.length);
+    $('imp').style.display='block';$('imp').scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){toast('Could not read that file: '+(err?.message||err))}
+});
+$('impCancel').addEventListener('click',()=>{plan=null;$('imp').style.display='none'});
+$('impGo').addEventListener('click',async()=>{
+  if(!plan)return;const b=$('impGo');b.disabled=true;const {add,upd}=plan;const batch=[];
+  for(const {rec,hist,id} of add){
+    const j={...rec,id:(id&&/^[a-z0-9]{6,40}$/i.test(id)&&!jobs.some(x=>x.id===id))?id:uid(),history:hist&&hist.length?hist:[{at:nowStamp(),text:'Imported from Excel'}]};
+    if(rec.lastComment&&!j.history.some(h=>h.text===rec.lastComment))j.history.push({at:nowStamp(),text:rec.lastComment});
+    batch.push(j);
+  }
+  for(const {ex,rec,hist} of upd){
+    const j=JSON.parse(JSON.stringify(ex));
+    const changed=Object.keys(rec).filter(k=>String(rec[k]??'')!==String(j[k]??''));
+    Object.assign(j,rec);
+    if(hist&&hist.length)j.history=hist;
+    else if(changed.length){j.history=j.history||[];if(changed.includes('status'))j.history.push({at:nowStamp(),text:`Status → ${rec.status}`});if(rec.lastComment&&!j.history.some(h=>h.text===rec.lastComment))j.history.push({at:nowStamp(),text:rec.lastComment})}
+    if(changed.length||hist)batch.push(j);
+  }
+  const now=Date.now();batch.forEach(j=>j.updatedAt=now);
+  $('impMsg').textContent=`Saving ${batch.length} to the Google Sheet…`;
+  try{
+    for(let k=0;k<batch.length;k+=50)await api({action:'save',jobs:batch.slice(k,k+50)});
+    toast(`Imported: ${add.length} added, ${upd.length} updated`);plan=null;$('imp').style.display='none';await refresh();
+  }catch(e){$('impMsg').textContent='Import failed: '+e.message}
+  finally{b.disabled=false}
+});
+
+/* ---------- data (Google Sheet) ---------- */
+let lastLoad=0;
+async function refresh(){
+  if(!API_URL||!PIN){showGate();return}
+  try{
+    const r=await api({action:'list'});
+    jobs=(r.jobs||[]).map(j=>({...j,history:j.history||[]}));loaded=true;lastLoad=Date.now();note('');render();stampFresh();
+  }catch(e){
+    loaded=true;render();
+    if(['wrong_pin','bad_url','pin_not_set'].includes(e.code))showGate(e.message);
+    else readOnly(e.message);
+  }
+}
+function stampFresh(){$('fresh').textContent=lastLoad?'· updated '+new Date(lastLoad).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):''}
+function showGate(msg){
+  $('urlRow').style.display=(CFG.SCRIPT_URL||'').trim()?'none':'block';
+  $('gUrl').value=API_URL;$('gPin').value='';
+  $('gateMsg').textContent=msg||((CFG.SCRIPT_URL||'').trim()?'Enter the PIN to open the tracker.':'First time here: paste the Google Script link and the PIN.');
+  $('gate').style.display='flex';setTimeout(()=>($('urlRow').style.display!=='none'&&!API_URL?$('gUrl'):$('gPin')).focus(),30);
+}
+$('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const u=(CFG.SCRIPT_URL||'').trim()||$('gUrl').value.trim(),p=$('gPin').value.trim();
+  if(!(CFG.SCRIPT_URL||'').trim()&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){$('gateMsg').textContent='That doesn’t look like a Google Script link. It should start with https://script.google.com/';return}
+  if(!p){$('gPin').focus();return}
+  API_URL=u;PIN=p;$('gGo').disabled=true;$('gateMsg').textContent='Checking…';
+  try{const r=await api({action:'list'});ls.set('jt.pin',p);if(!(CFG.SCRIPT_URL||'').trim())ls.set('jt.url',u);
+    $('gate').style.display='none';jobs=r.jobs||[];loaded=true;lastLoad=Date.now();note('');render();stampFresh()}
+  catch(err){$('gateMsg').textContent=err.message}
+  finally{$('gGo').disabled=false}
+});
+$('lockBtn').addEventListener('click',e=>{e.preventDefault();ls.del('jt.pin');PIN='';jobs=[];render();showGate('Locked. Enter the PIN to open again.')});
+$('refreshBtn').addEventListener('click',e=>{e.preventDefault();refresh().then(()=>toast('Up to date'))});
+setInterval(()=>{if(document.visibilityState==='visible'&&!editing&&!plan&&PIN&&Date.now()-lastLoad>30000)refresh()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!editing&&PIN&&Date.now()-lastLoad>15000)refresh()});
+refresh();
+}
+</script>
+</body>
+</html>
