@@ -6,7 +6,7 @@
 <title>Kirti's job hunt</title>
 <meta name="description" content="Job hunt tracker: companies, HR contacts, interviews and follow-ups, saved to a Google Sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:light-dark(#f4f5fb,#f4f5fb);--card:#ffffff;--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6270,#9ea2b8);--line:light-dark(#e2e4ea,#252838);--panel:light-dark(#f4f5f8,#151726);--acc:light-dark(#1d2bd8,#8d97ff);--accbg:light-dark(#e8eaff,#1d2250);--warn:light-dark(#b4231a,#ff8a80);--ok:light-dark(#127a3a,#6fd99a)}
 
@@ -23,6 +23,7 @@ input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="config.js"></script>
+
 </head>
 <body>
 
@@ -82,10 +83,10 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
 #note{display:none;margin:14px auto 0;padding:10px 14px;border-radius:8px;background:var(--panel)}
 </style>
 <section class="stats">
-  <div><b id="sTotal">–</b><span class="small">Companies in touch</span></div>
-  <div class="hot"><b id="sUp">–</b><span class="small">Interviews coming up</span></div>
-  <div class="due"><b id="sDue">–</b><span class="small">Follow-ups due</span></div>
-  <div class="offer"><b id="sOffer">–</b><span class="small">Offers</span></div>
+  <div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4"/></svg><b id="sTotal">–</b><span class="small">Companies in touch</span></div>
+  <div class="hot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 14l2 2 4-4"/></svg><b id="sUp">–</b><span class="small">Interviews coming up</span></div>
+  <div class="due"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><b id="sDue">–</b><span class="small">Follow-ups due</span></div>
+  <div class="offer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6v3H9z"/></svg><b id="sOffer">–</b><span class="small">Offers</span></div>
 </section>
 <div class="wrap"><p id="note" role="status"></p></div>
 
@@ -254,7 +255,7 @@ function card(j){
   const fu=j.follow&&open?`<div><dt>Next follow-up</dt><dd class="${j.follow<=t?'due':''}">${esc(fmtDate(j.follow))} <span class="small">(${esc(rel(j.follow))})</span></dd></div>`:F_('Next follow-up','');
   const upd=j.updatedAt?new Date(j.updatedAt).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
   const n=(j.history||[]).length;
-  return `<article class="card" data-id="${esc(j.id)}" tabindex="0" role="button" aria-label="Open ${esc(j.org)}">
+  return `<article class="card st-${pillClass(j.status)||'x'}" data-id="${esc(j.id)}" tabindex="0" role="button" aria-label="Open ${esc(j.org)}">
     <div class="ch"><div><h3>${esc(j.org)}</h3><div class="sub">${esc(j.role||'Role not noted')}</div></div><span class="pill ${pillClass(j.status)}">${esc(j.status)}</span></div>
     <dl class="fields">
       ${F_('HR name',j.hr)}
@@ -521,5 +522,61 @@ const t=document.getElementById('quoteText');t.textContent=Q[i];
 document.getElementById('quoteNext').addEventListener('click',()=>{i=(i+1)%Q.length;t.textContent=Q[i]});
 }
 </script>
+<style>
+/* ---------- premium layer ---------- */
+:root{--bg:#f6f4fa;--ink:#141631;--mute:#6a6d86;--line:#e6e3f0;--acc:#2f3fd1;--accbg:#eceefe;--gold1:#f7d48b;--gold2:#e9a55a;--navy:#121a52}
+body{font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:
+  radial-gradient(1200px 600px at 100% 0%,rgba(255,196,140,.18),transparent 60%),
+  radial-gradient(900px 600px at 0% 40%,rgba(120,110,255,.10),transparent 60%),
+  linear-gradient(180deg,#f6f4fa,#f3f2f8);background-attachment:fixed}
+h1,h2,.stats b,.ucard .when{font-family:Fraunces,Georgia,serif;letter-spacing:-.01em}
+header h1{font-weight:600;font-size:clamp(34px,5vw,50px)}
+header .acts .pri{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#2a1a05;border:0;box-shadow:0 8px 24px rgba(233,165,90,.35);font-weight:700}
+header .acts .pri:hover{filter:brightness(1.05)}
+.uprow{padding:6px 6px 28px;margin:0 -6px -20px}
+header .ghost{background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.35)}
+header .ghost:hover{background:rgba(255,255,255,.2)}
+.quote .lbl{color:var(--gold1);opacity:1}
+.quote button{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.stats{gap:16px;margin-top:-26px}
+.stats div{position:relative;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 1px 2px rgba(20,22,60,.04),0 12px 32px rgba(30,34,100,.10);padding:18px 20px 16px 20px}
+.stats b{font-size:40px;font-weight:600;color:var(--navy)}
+.stats .hot b{color:var(--acc)}.stats .due b{color:#c2410c}.stats .offer b{color:#0f7a43}
+.stats .ic{position:absolute;right:16px;top:16px;width:38px;height:38px;padding:8px;border-radius:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:#4b4f7a;background:#f0eff7}
+.stats .hot .ic{color:var(--acc);background:var(--accbg)}.stats .due .ic{color:#c2410c;background:#fff0e6}.stats .offer .ic{color:#0f7a43;background:#e6f6ec}
+.up h2,.bar h2{font-weight:600;font-size:30px}
+.ucard{flex-basis:310px;background:linear-gradient(145deg,#18216a,#2b3bb8);color:#fff;border-radius:18px;box-shadow:0 14px 30px rgba(24,33,106,.28);padding:18px 20px}
+.ucard .when{color:var(--gold1);font-size:24px}
+.ucard .small{color:rgba(255,255,255,.75)}
+.bar input,.bar select{border-radius:12px;border-color:var(--line);box-shadow:0 1px 2px rgba(20,22,60,.04)}
+.cards{gap:20px}
+.card{position:relative;overflow:hidden;border-radius:20px;border:1px solid rgba(255,255,255,.9);padding:20px 20px 14px;box-shadow:0 1px 2px rgba(20,22,60,.05),0 14px 34px rgba(30,34,100,.09);background:linear-gradient(180deg,#ffffff,#fbfaff)}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#9aa3ff,#c9b8ff)}
+.card.st-s-wait{background:linear-gradient(180deg,#fffaf2 0%,#ffffff 55%)}
+.card.st-s-wait::before{background:linear-gradient(90deg,var(--gold1),var(--gold2))}
+.card.st-s-int{background:linear-gradient(180deg,#f1f3ff 0%,#ffffff 55%)}
+.card.st-s-int::before{background:linear-gradient(90deg,#4f5dff,#8f7bff)}
+.card.st-s-off{background:linear-gradient(180deg,#eefaf3 0%,#ffffff 55%)}
+.card.st-s-off::before{background:linear-gradient(90deg,#22c55e,#0f9f6e)}
+.card.st-s-rej{background:linear-gradient(180deg,#f5f5f8 0%,#ffffff 55%)}
+.card.st-s-rej::before{background:#c9c9d6}
+.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(20,22,60,.05),0 22px 44px rgba(30,34,100,.16)}
+.card h3{font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:600;color:var(--navy)}
+.fields{border-top-color:rgba(20,22,60,.07)}
+.fields dt{color:#8a8ca3;font-weight:600;font-size:11.5px}
+.fields dd{font-weight:500}
+.ivbox{background:linear-gradient(135deg,#eef0ff,#f6f1ff);border:1px solid #dfe2ff}
+.pill{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.pill.s-wait{background:#fff1d6;color:#8a4b00}.pill.s-int{background:#e5e8ff;color:#2f3fd1}.pill.s-off{background:#dcf5e6;color:#0f7a43}
+.cf{border-top-color:rgba(20,22,60,.07)}
+.cf .open{color:var(--acc)}
+.modal{border-radius:22px;box-shadow:0 30px 80px rgba(10,14,60,.35)}
+.modal h2{font-family:Fraunces,Georgia,serif}
+#ov{background:rgba(14,18,60,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+button.pri{background:linear-gradient(135deg,#3b4bf0,#2a37c7);border:0;box-shadow:0 8px 20px rgba(47,63,209,.3)}
+input,select,textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:#9aa3ff}
+footer{color:var(--mute)}footer a{color:var(--acc)}
+</style>
 </body>
 </html>
