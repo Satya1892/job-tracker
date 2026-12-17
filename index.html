@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6270,#9ea2b8);--line:light-dark(#e2e4ea,#252838);--panel:light-dark(#f4f5f8,#151726);--acc:light-dark(#1d2bd8,#8d97ff);--accbg:light-dark(#e8eaff,#1d2250);--warn:light-dark(#b4231a,#ff8a80);--ok:light-dark(#127a3a,#6fd99a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#f4f5fb,#f4f5fb);--card:#ffffff;--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5d6270,#9ea2b8);--line:light-dark(#e2e4ea,#252838);--panel:light-dark(#f4f5f8,#151726);--acc:light-dark(#1d2bd8,#8d97ff);--accbg:light-dark(#e8eaff,#1d2250);--warn:light-dark(#b4231a,#ff8a80);--ok:light-dark(#127a3a,#6fd99a)}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:500}
 button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -74,10 +74,10 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
 <div class="wrap"><div id="imp" role="status"><div id="impMsg"></div><div class="b"><button class="pri" id="impGo">Import</button><button id="impCancel">Cancel</button></div></div></div>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
-.stats div{background:var(--bg);padding:14px 20px}
-.stats b{display:block;font-family:Spectral,serif;font-size:34px;line-height:1.1}
-.stats .hot b{color:var(--acc)}.stats .due b{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1240px;margin:-18px auto 0;padding:0 20px;position:relative;z-index:2}
+.stats div{background:var(--card);padding:16px 20px;border-radius:14px;box-shadow:0 6px 22px rgba(20,30,90,.08);border:1px solid var(--line)}
+.stats b{display:block;font-family:Spectral,serif;font-size:36px;line-height:1.1}
+.stats .hot b{color:var(--acc)}.stats .due b{color:var(--warn)}.stats .offer b{color:var(--ok)}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #note{display:none;margin:14px auto 0;padding:10px 14px;border-radius:8px;background:var(--panel)}
 </style>
@@ -85,7 +85,7 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
   <div><b id="sTotal">–</b><span class="small">Companies in touch</span></div>
   <div class="hot"><b id="sUp">–</b><span class="small">Interviews coming up</span></div>
   <div class="due"><b id="sDue">–</b><span class="small">Follow-ups due</span></div>
-  <div><b id="sOffer">–</b><span class="small">Offers</span></div>
+  <div class="offer"><b id="sOffer">–</b><span class="small">Offers</span></div>
 </section>
 <div class="wrap"><p id="note" role="status"></p></div>
 
@@ -108,13 +108,25 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 .bar h2{font-size:26px;flex:1 1 auto}
 .bar input{flex:1 1 220px;width:auto}.bar select{width:auto;flex:0 1 220px}
-.row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,2fr) minmax(0,1.1fr);gap:14px;padding:14px 4px;border-top:1px solid var(--line);cursor:pointer;align-items:start}
-.row:hover{background:var(--panel)}
-.row .org{font-weight:600;font-size:17px}
-.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel);font-weight:500}
-.pill.s-int{background:var(--accbg);color:var(--acc)}.pill.s-off{color:var(--ok)}.pill.s-rej{color:var(--mute)}
+.cards{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px rgba(20,30,90,.06);padding:18px 18px 14px;cursor:pointer;display:flex;flex-direction:column;gap:12px;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 10px 28px rgba(20,30,90,.14);transform:translateY(-1px)}
+.card .ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0;font-size:20px;font-weight:600;line-height:1.2}
+.card .sub{color:var(--mute);font-size:14px;margin-top:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:0;padding:12px 0 0;border-top:1px solid var(--line)}
+.fields div{min-width:0}.fields .wide{grid-column:1/-1}
+.fields dt{font-size:12px;color:var(--mute);font-weight:600;margin-bottom:1px}
+.fields dd{margin:0;font-size:15px;overflow-wrap:anywhere}
+.fields dd.none{color:var(--mute)}
+.fields dd a{color:var(--acc)}
+.ivbox{background:var(--accbg);border-radius:10px;padding:8px 10px}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.cf .open{color:var(--acc);font-weight:600}
+.pill{display:inline-block;flex:none;font-size:13px;padding:4px 12px;border-radius:99px;background:var(--panel);font-weight:600;white-space:nowrap}
+.pill.s-int{background:var(--accbg);color:var(--acc)}.pill.s-off{background:#e3f6ea;color:var(--ok)}.pill.s-rej{color:var(--mute)}.pill.s-wait{background:#fff1dc;color:#9a5a00}
 .due{color:var(--warn);font-weight:500}
-@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:330px){.fields{grid-template-columns:1fr}}
 </style>
 <section class="wrap list">
   <div class="bar">
@@ -122,13 +134,13 @@ header .ghost:focus-within{outline:2px solid #fff;outline-offset:2px}
     <input id="q" type="search" placeholder="Search company, HR, role, comment" aria-label="Search">
     <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option></select>
   </div>
-  <div id="rows"><p class="empty">Loading…</p></div>
+  <div id="rows" class="cards"><p class="empty">Loading…</p></div>
 </section>
 
 <style>
 #ov{position:fixed;inset:0;background:rgba(10,12,30,.45);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto;z-index:10}
 #ov.on{display:flex}
-.modal{background:var(--bg);border-radius:14px;max-width:760px;width:100%;padding:22px}
+.modal{background:var(--card);border-radius:14px;max-width:760px;width:100%;padding:22px}
 .modal h2{font-size:28px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .grid .full{grid-column:1/-1}
@@ -223,27 +235,51 @@ $('ivLevel').innerHTML=LEVELS.map(s=>`<option>${esc(s)}</option>`).join('');
 
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
 function note(t){const e=$('note');e.textContent=t||'';e.style.display=t?'block':'none'}
-function pillClass(s){return s==='Interview scheduled'?'s-int':s==='Offer'?'s-off':(s==='Rejected'||s==='Not interested')?'s-rej':''}
+function pillClass(s){return (s==='Call received'||s==='Awaiting response'||s==='Interviewed – awaiting result')?'s-wait':s==='Interview scheduled'?'s-int':s==='Offer'?'s-off':(s==='Rejected'||s==='Not interested')?'s-rej':''}
 
+function rel(s){if(!s)return'';const [y,m,d]=s.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);
+  return n===0?'today':n===1?'tomorrow':n===-1?'yesterday':n>1?`in ${n} days`:`${-n} days ago`}
+function contactLink(c){c=String(c||'').trim();if(!c)return'<dd class="none">—</dd>';
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c))return`<dd><a href="mailto:${esc(c)}">${esc(c)}</a></dd>`;
+  const t=c.replace(/[^\d+]/g,'');if(t.length>=7&&/^[\d+\s()-]+$/.test(c))return`<dd><a href="tel:${esc(t)}">${esc(c)}</a></dd>`;
+  return`<dd>${esc(c)}</dd>`}
+const F_=(label,val,cls='')=>`<div class="${cls}"><dt>${label}</dt>${val?`<dd>${esc(val)}</dd>`:'<dd class="none">—</dd>'}</div>`;
+function card(j){
+  const t=today(),open=!CLOSED.includes(j.status);
+  let iv;
+  if(j.fixed&&j.ivDate){
+    const w=String(j.ivWhere||'');
+    iv=`<div class="wide"><dt>Interview</dt><dd class="ivbox"><b>${esc(fmtDate(j.ivDate))}${j.ivTime?', '+esc(fmtTime(j.ivTime)):''}</b> <span class="small">(${esc(rel(j.ivDate))})</span><br>${esc(j.ivLevel||'Round not noted')} · ${esc(j.ivMode||'')}${w?'<br>'+(/^https:\/\//.test(w)?`<a href="${esc(w)}" target="_blank" rel="noopener">Join link</a>`:esc(w)):''}</dd></div>`;
+  }else iv=`<div class="wide"><dt>Interview</dt><dd class="none">Not fixed yet</dd></div>`;
+  const fu=j.follow&&open?`<div><dt>Next follow-up</dt><dd class="${j.follow<=t?'due':''}">${esc(fmtDate(j.follow))} <span class="small">(${esc(rel(j.follow))})</span></dd></div>`:F_('Next follow-up','');
+  const upd=j.updatedAt?new Date(j.updatedAt).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+  const n=(j.history||[]).length;
+  return `<article class="card" data-id="${esc(j.id)}" tabindex="0" role="button" aria-label="Open ${esc(j.org)}">
+    <div class="ch"><div><h3>${esc(j.org)}</h3><div class="sub">${esc(j.role||'Role not noted')}</div></div><span class="pill ${pillClass(j.status)}">${esc(j.status)}</span></div>
+    <dl class="fields">
+      ${F_('HR name',j.hr)}
+      <div><dt>HR phone / email</dt>${contactLink(j.hrContact)}</div>
+      ${F_('How it came',j.source)}
+      ${F_('Date of call',j.callDate?fmtDate(j.callDate):'')}
+      ${iv}
+      ${fu}
+      ${F_('Notes',n?`${n} in history`:'')}
+      ${F_('Last comment',j.lastComment,'wide')}
+    </dl>
+    <div class="cf"><span>${upd?'Updated '+esc(upd):''}</span><span class="open">Edit / add note →</span></div>
+  </article>`}
 function render(){
   if(!loaded)return;
   const t=today(),list=jobs;
   const upcoming=list.filter(j=>j.fixed&&j.ivDate&&j.ivDate>=t&&!CLOSED.includes(j.status)).sort((a,b)=>(a.ivDate+(a.ivTime||'')).localeCompare(b.ivDate+(b.ivTime||'')));
   const due=list.filter(j=>j.follow&&j.follow<=t&&!CLOSED.includes(j.status));
   $('sTotal').textContent=list.length;$('sUp').textContent=upcoming.length;$('sDue').textContent=due.length;$('sOffer').textContent=list.filter(j=>j.status==='Offer').length;
-  $('upList').innerHTML=upcoming.length?upcoming.map(j=>`<button class="ucard" data-id="${esc(j.id)}"><div class="when">${esc(j.ivDate===t?'Today':fmtDate(j.ivDate))}${j.ivTime?' · '+esc(fmtTime(j.ivTime)):''}</div><div class="org">${esc(j.org)}</div><div class="small">${esc(j.ivLevel||'')} · ${esc(j.ivMode||'')}</div>${j.ivWhere?`<div class="small" style="overflow-wrap:anywhere">${esc(j.ivWhere)}</div>`:''}</button>`).join(''):'<p class="empty">No interviews scheduled yet. When one is fixed, tick “Interview fixed” on that company.</p>';
+  $('upList').innerHTML=upcoming.length?upcoming.map(j=>`<button class="ucard" data-id="${esc(j.id)}"><div class="when">${esc(j.ivDate===t?'Today':fmtDate(j.ivDate))}${j.ivTime?' · '+esc(fmtTime(j.ivTime)):''}</div><div class="org">${esc(j.org)}</div><div class="small">${esc(j.ivLevel||'')} · ${esc(j.ivMode||'')}</div>${j.ivWhere?`<div class="small" style="overflow-wrap:anywhere">${/^https:\/\//.test(j.ivWhere)?'Has a meeting link':esc(j.ivWhere)}</div>`:''}</button>`).join(''):'<p class="empty">No interviews scheduled yet. When one is fixed, tick “Interview fixed” on that company.</p>';
   const q=$('q').value.trim().toLowerCase(),fs=$('fStatus').value;
   let rows=list.filter(j=>!fs||(fs==='__open'?!CLOSED.includes(j.status):j.status===fs));
   if(q)rows=rows.filter(j=>[j.org,j.role,j.hr,j.hrContact,j.lastComment,j.ivLevel].join(' ').toLowerCase().includes(q));
   rows.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  $('rows').innerHTML=rows.length?rows.map(j=>{
-    const iv=j.fixed&&j.ivDate?`${fmtDate(j.ivDate)}${j.ivTime?', '+fmtTime(j.ivTime):''} — ${j.ivLevel||''}`:'';
-    const fd=j.follow&&!CLOSED.includes(j.status)?`<div class="small ${j.follow<=t?'due':''}">Follow up ${esc(j.follow<=t?(j.follow===t?'today':'overdue · '+fmtDate(j.follow)):fmtDate(j.follow))}</div>`:'';
-    return `<div class="row" data-id="${esc(j.id)}" tabindex="0" role="button">
-      <div><div class="org">${esc(j.org)}</div><div class="small">${esc(j.role||'Role not noted')}${j.source?' · '+esc(j.source):''}</div></div>
-      <div><div>${esc(j.hr||'—')}</div><div class="small" style="overflow-wrap:anywhere">${esc(j.hrContact||'')}</div></div>
-      <div><div class="small">${esc(j.lastComment||'No comment yet')}</div>${iv?`<div class="small" style="color:var(--acc)">Interview: ${esc(iv)}</div>`:''}</div>
-      <div><span class="pill ${pillClass(j.status)}">${esc(j.status)}</span>${fd}</div></div>`}).join(''):`<p class="empty">${list.length?'Nothing matches.':'No companies logged yet. Use “Log a call” after each HR call.'}</p>`;
+  $('rows').innerHTML=rows.length?rows.map(card).join(''):`<p class="empty">${list.length?'Nothing matches.':'No companies logged yet. Use “Log a call” after each HR call.'}</p>`;
 }
 
 /* ---------- editor ---------- */
@@ -316,7 +352,7 @@ function readOnly(t){note(t);$('note').style.background='light-dark(#fde8e6,#3a1
 
 $('addBtn').addEventListener('click',()=>openEditor(null));
 $('q').addEventListener('input',render);$('fStatus').addEventListener('change',render);
-function openFrom(e){const el=e.target.closest('[data-id]');if(!el)return;const j=jobs.find(x=>x.id===el.dataset.id);if(j)openEditor(j)}
+function openFrom(e){if(e.target.closest('a'))return;const el=e.target.closest('[data-id]');if(!el)return;const j=jobs.find(x=>x.id===el.dataset.id);if(j)openEditor(j)}
 $('rows').addEventListener('click',openFrom);$('upList').addEventListener('click',openFrom);
 $('rows').addEventListener('keydown',e=>{if(e.key==='Enter')openFrom(e)});
 
